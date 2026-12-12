@@ -1,0 +1,546 @@
+{
+  "clips": {
+    "idle": {
+      "front": {
+        "file": "idle-front.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 191
+          }
+        ],
+        "mirrored": false
+      },
+      "front-three-quarter": {
+        "file": "idle-front-three-quarter.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 178
+          }
+        ],
+        "mirrored": true
+      },
+      "side": {
+        "file": "idle-side.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 185
+          }
+        ],
+        "mirrored": true
+      },
+      "rear-three-quarter": {
+        "file": "idle-rear-three-quarter.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 178
+          }
+        ],
+        "mirrored": true
+      },
+      "back": {
+        "file": "idle-back.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 191
+          }
+        ],
+        "mirrored": false
+      }
+    },
+    "talk": {
+      "front": {
+        "file": "talk-front.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 199
+          }
+        ],
+        "mirrored": false
+      },
+      "front-three-quarter": {
+        "file": "talk-front-three-quarter.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 137
+          }
+        ],
+        "mirrored": true
+      },
+      "side": {
+        "file": "talk-side.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 141
+          }
+        ],
+        "mirrored": true
+      },
+      "rear-three-quarter": {
+        "file": "talk-rear-three-quarter.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 138
+          }
+        ],
+        "mirrored": true
+      },
+      "back": {
+        "file": "talk-back.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 152
+          }
+        ],
+        "mirrored": false
+      }
+    },
+    "alert": {
+      "front": {
+        "file": "alert-front.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 193
+          }
+        ],
+        "mirrored": false
+      },
+      "front-three-quarter": {
+        "file": "alert-front-three-quarter.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 149
+          }
+        ],
+        "mirrored": true
+      },
+      "side": {
+        "file": "alert-side.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 153
+          }
+        ],
+        "mirrored": true
+      },
+      "rear-three-quarter": {
+        "file": "alert-rear-three-quarter.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 152
+          }
+        ],
+        "mirrored": true
+      },
+      "back": {
+        "file": "alert-back.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 192
+          }
+        ],
+        "mirrored": false
+      }
+    },
+    "work": {
+      "front": {
+        "file": "work-front.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 277,
+            "head_x": 191
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 277,
+            "head_x": 191
+          }
+        ],
+        "mirrored": false
+      },
+      "front-three-quarter": {
+        "file": "work-front-three-quarter.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 277,
+            "head_x": 139
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 277,
+            "head_x": 137
+          }
+        ],
+        "mirrored": true
+      },
+      "side": {
+        "file": "work-side.webp",
+        "frames": [
+          {
+            "top": 21,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 277,
+            "head_x": 127
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 277,
+            "head_x": 127
+          }
+        ],
+        "mirrored": true
+      },
+      "rear-three-quarter": {
+        "file": "work-rear-three-quarter.webp",
+        "frames": [
+          {
+            "top": 21,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 294,
+            "head_x": 146
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 293,
+            "head_x": 147
+          }
+        ],
+        "mirrored": true
+      },
+      "back": {
+        "file": "work-back.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 293,
+            "head_x": 190
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 293,
+            "head_x": 191
+          }
+        ],
+        "mirrored": false
+      }
+    },
+    "walk": {
+      "front": {
+        "file": "walk-front.webp",
+        "frames": [
+          {
+            "top": 29,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 188
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 196
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 192
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 188
+          }
+        ],
+        "mirrored": false
+      },
+      "front-three-quarter": {
+        "file": "walk-front-three-quarter.webp",
+        "frames": [
+          {
+            "top": 33,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 176
+          },
+          {
+            "top": 21,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 191
+          },
+          {
+            "top": 24,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 179
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 197
+          }
+        ],
+        "mirrored": true
+      },
+      "side": {
+        "file": "walk-side.webp",
+        "frames": [
+          {
+            "top": 32,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 169
+          },
+          {
+            "top": 21,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 170
+          },
+          {
+            "top": 23,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 171
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 176
+          }
+        ],
+        "mirrored": true
+      },
+      "rear-three-quarter": {
+        "file": "walk-rear-three-quarter.webp",
+        "frames": [
+          {
+            "top": 23,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 180
+          },
+          {
+            "top": 26,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 180
+          },
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 176
+          },
+          {
+            "top": 23,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 192
+          }
+        ],
+        "mirrored": true
+      },
+      "back": {
+        "file": "walk-back.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 183
+          },
+          {
+            "top": 23,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 186
+          },
+          {
+            "top": 21,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 198
+          },
+          {
+            "top": 22,
+            "bottom": 434,
+            "pose": "STANDING",
+            "seat_y": null,
+            "head_x": 198
+          }
+        ],
+        "mirrored": false
+      }
+    },
+    "lounge": {
+      "front": {
+        "file": "lounge-front.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 277,
+            "head_x": 191
+          }
+        ],
+        "mirrored": false
+      },
+      "front-three-quarter": {
+        "file": "lounge-front-three-quarter.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 277,
+            "head_x": 145
+          }
+        ],
+        "mirrored": true
+      },
+      "side": {
+        "file": "lounge-side.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 277,
+            "head_x": 133
+          }
+        ],
+        "mirrored": true
+      },
+      "rear-three-quarter": {
+        "file": "lounge-rear-three-quarter.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 314,
+            "head_x": 143
+          }
+        ],
+        "mirrored": true
+      },
+      "back": {
+        "file": "lounge-back.webp",
+        "frames": [
+          {
+            "top": 20,
+            "bottom": 434,
+            "pose": "SEATED",
+            "seat_y": 314,
+            "head_x": 191
+          }
+        ],
+        "mirrored": false
+      }
+    }
+  }
+}

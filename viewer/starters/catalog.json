@@ -1,0 +1,40 @@
+{
+  "looks": [
+    {
+      "id": "hoodie",
+      "name": "Green hoodie",
+      "available": true,
+      "design": "/starters/hoodie/design.webp"
+    },
+    {
+      "id": "cardigan",
+      "name": "Rust cardigan",
+      "available": true,
+      "design": "/starters/cardigan/design.webp"
+    },
+    {
+      "id": "scarf",
+      "name": "Teal scarf",
+      "available": true,
+      "design": "/starters/scarf/design.webp"
+    },
+    {
+      "id": "overalls",
+      "name": "Mustard overalls",
+      "available": true,
+      "design": "/starters/overalls/design.webp"
+    },
+    {
+      "id": "pullover",
+      "name": "Blue pullover",
+      "available": true,
+      "design": "/starters/pullover/design.webp"
+    },
+    {
+      "id": "robot",
+      "name": "Enamel robot",
+      "available": true,
+      "design": "/starters/robot/design.webp"
+    }
+  ]
+}

@@ -101,6 +101,23 @@ class Cases(unittest.TestCase):
                             self.assertEqual(sum(size>120 for size in design.islands(alpha)),1)
                         for i in range(1,n):
                             self.assertIsNotNone(ImageChops.difference(cells[i-1].getchannel('A'),cells[i].getchannel('A')).getbbox())
+    def test_starter_strips_face_the_renderer_direction(self):
+        # Starter art is drawn like design.py asks: oblique and side views point to screen right,
+        # which is the renderer's unmirrored direction. A true flag flips sitters away from their
+        # monitor or sofa front and makes walkers move backwards.
+        import json
+        root=office.STATIC/'starters'
+        for look in office.starter_looks(root):
+            clips=json.loads((root/look['id']/'manifest.json').read_text())['clips']
+            for clip,bearings in clips.items():
+                for angle,strip in bearings.items():
+                    with self.subTest(look=look['id'],clip=clip,angle=angle):
+                        self.assertIs(strip.get('mirrored'),False)
+        self.assertIn('screen right',design.VIEWS['side'])
+
+    def test_starter_picker_gate(self):
+        import json,shutil
+        root=office.STATIC/'starters'
         with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:
             fixture=Path(tmp);shutil.copyfile(root/'catalog.json',fixture/'catalog.json')
             folder=fixture/'hoodie';shutil.copytree(root/'hoodie',folder)

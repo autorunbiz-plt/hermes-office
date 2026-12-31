@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3-beta
+
+- Standing, walking, talking and alert starter poses no longer face backwards at side and three-quarter angles. Walkers now face the way they move. The 0.2.2 fix only covered seated poses; every starter strip now uses the same drawn direction.
+
 ## 0.2.2-beta
 
 - Desk and sofa sitters now face the right way at oblique angles. Inspecting a sitter also frames them from the front of their actual seat.

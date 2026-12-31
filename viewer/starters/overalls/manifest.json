@@ -25,7 +25,7 @@
             "head_x": 178
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "side": {
         "file": "idle-side.webp",
@@ -38,7 +38,7 @@
             "head_x": 185
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "rear-three-quarter": {
         "file": "idle-rear-three-quarter.webp",
@@ -51,7 +51,7 @@
             "head_x": 178
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "back": {
         "file": "idle-back.webp",
@@ -92,7 +92,7 @@
             "head_x": 137
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "side": {
         "file": "talk-side.webp",
@@ -105,7 +105,7 @@
             "head_x": 141
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "rear-three-quarter": {
         "file": "talk-rear-three-quarter.webp",
@@ -118,7 +118,7 @@
             "head_x": 138
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "back": {
         "file": "talk-back.webp",
@@ -159,7 +159,7 @@
             "head_x": 149
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "side": {
         "file": "alert-side.webp",
@@ -172,7 +172,7 @@
             "head_x": 153
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "rear-three-quarter": {
         "file": "alert-rear-three-quarter.webp",
@@ -185,7 +185,7 @@
             "head_x": 152
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "back": {
         "file": "alert-back.webp",
@@ -370,7 +370,7 @@
             "head_x": 197
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "side": {
         "file": "walk-side.webp",
@@ -404,7 +404,7 @@
             "head_x": 176
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "rear-three-quarter": {
         "file": "walk-rear-three-quarter.webp",
@@ -438,7 +438,7 @@
             "head_x": 192
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "back": {
         "file": "walk-back.webp",

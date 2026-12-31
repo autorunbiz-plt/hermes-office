@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1-beta
+
+- Preserve the Hermes-managed Python dependencies when the installer launches Office checks and startup, so a clean HOME can install successfully.
+
 ## 0.2.0-beta
 
 - The office follows your computer’s local time, with gradual dawn and dusk. Walls and plants fade when they block your view. Agents walk to the exit when they go offline.

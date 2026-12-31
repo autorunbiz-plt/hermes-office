@@ -117,9 +117,17 @@ def main():
         else:
             print('Office is already installed. Keeping your characters and settings.', flush=True)
         cmd = [sys.executable, '-B', str(target/'office.py')]
-        subprocess.run(cmd+['doctor'], check=True)
-        subprocess.run(cmd+['install-skill'], check=True)
-        subprocess.run(cmd+['start']+(['--no-browser'] if args.no_browser else []), check=True)
+        # Hermes launchers may add their managed site-packages to sys.path
+        # without exposing them to child interpreters. Preserve that runtime
+        # import context for the Office CLI subprocesses.
+        child_env = os.environ.copy()
+        runtime_paths = [p for p in sys.path if p and os.path.isdir(p)]
+        if runtime_paths:
+            inherited = child_env.get('PYTHONPATH')
+            child_env['PYTHONPATH'] = os.pathsep.join(runtime_paths + ([inherited] if inherited else []))
+        subprocess.run(cmd+['doctor'], check=True, env=child_env)
+        subprocess.run(cmd+['install-skill'], check=True, env=child_env)
+        subprocess.run(cmd+['start']+(['--no-browser'] if args.no_browser else []), check=True, env=child_env)
         return 0
     except (OSError, ValueError, ImportError, subprocess.SubprocessError, zipfile.BadZipFile) as e:
         print('Install did not finish: '+str(e), file=sys.stderr)

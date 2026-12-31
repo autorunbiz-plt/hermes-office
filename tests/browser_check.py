@@ -143,6 +143,7 @@ def main(url, status_file, output):
             page.get_by_role('button',name='Fit all',exact=True).click()
             page.wait_for_function('span => Math.abs(Number(document.querySelector("#map").dataset.span)-span)<.05',arg=default_span)
             page.get_by_role('button',name='Full screen',exact=True).click();page.get_by_role('button',name='Exit full screen',exact=True).wait_for();page.get_by_role('button',name='Exit full screen',exact=True).click()
+            page.wait_for_function("() => !document.querySelector('.floor').classList.contains('isFull')")
             assert not page.locator('.floor').evaluate("e => e.classList.contains('isFull')")
 
             # Use the installed renderer and real textures; only the status records

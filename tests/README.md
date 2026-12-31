@@ -20,4 +20,7 @@ node <scratch>/office-room-state.cjs
 /usr/bin/python3 tests/mobile-atlas-memory.py
 ./node_modules/.bin/vite --host 127.0.0.1
 /usr/bin/python3 tests/turntable.py http://127.0.0.1:5173 <scratch>/turntable
+/usr/bin/python3 tests/seated-facing.py http://127.0.0.1:5173 <scratch>/seats
 ```
+
+Inspect `all-seats.png` and the individual seat boards. Each desk sitter faces its monitor with the chair behind them, and each sofa sitter faces into the room, at all eight bearings in day and night.

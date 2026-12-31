@@ -6,20 +6,40 @@
 import {makeViewport} from '../src/viewport';
 import {Actor} from '../src/movement';
 import {floorY,sofaSeats} from '../src/layout';
+import {stations} from '../src/data';
 const row={id:'example',name:'Example',status:'working',model:null,last_active:null,look:'hoodie'};
-let clip='work',frame=0;
-Actor.prototype.advance=function(goal){
+let clip='work',frame=0,station=0,sofa=1,seatTest=false;
+const advance=Actor.prototype.advance;
+Actor.prototype.advance=function(goal,dt,traffic){
  if(!goal)return;
+ if(seatTest){
+  const dock=clip==='lounge'?sofaSeats[sofa]:this.home;
+  advance.call(this,{place:clip==='work'?'desk':'ambient',clip,slot:sofa,dock},dt,traffic);
+  window.fixtureReady=this.seated;
+  if(this.seated)this.clipTime=.05;
+  return;
+ }
  this.clip=clip;this.clipTime=(frame+.1)/(clip==='walk'?6:clip==='work'?2:1);
- const dock=clip==='work'?this.home:clip==='lounge'?sofaSeats[1]:undefined;
+ const dock=clip==='work'?this.home:clip==='lounge'?sofaSeats[sofa]:undefined;
  this.goal=dock?{place:'ambient',dock}:null;
  this.position={...(dock?.approach??{x:2.84,z:3.11})};
  this.y=dock?.seatY??floorY(this.position);this.backYaw=dock?.backYaw??0;
  window.fixtureYawOctant=Math.round(this.backYaw/(Math.PI/4));
 };
 const map=document.querySelector('#map');
-const view=makeViewport(map,()=>({rows:[row],extra:0}),{low:false,particles:false},()=>{},()=>{});
+const rows=[row];
+const view=makeViewport(map,()=>({rows,extra:0}),{low:false,particles:false},()=>{},()=>{});
 window.setFixture=(look,pose,i)=>{row.look=look;clip=pose;frame=i;};
+window.seatIds=[...stations.map(s=>s.id),...sofaSeats.map((_,i)=>`sofa-${i+1}`)];
+window.setSeat=(id)=>{
+ seatTest=true;window.fixtureReady=false;
+ const i=stations.findIndex(s=>s.id===id);
+ delete rows[station];station=i<0?0:i;rows[station]=row;
+ sofa=i<0?Number(id.slice(5))-1:1;clip=i<0?'lounge':'work';frame=0;
+ view.fit(false);
+ return stations[station].id;
+};
+window.focusSeat=()=>view.select(stations[station].id);
 window.advanceBearing=()=>view.turn(1);
 window.zoomFixture=()=>view.fit(false);
 window.captureFixture=()=>new Promise(done=>view.share(canvas=>done(canvas.toDataURL())));

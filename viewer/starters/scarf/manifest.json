@@ -240,7 +240,7 @@
             "head_x": 156
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "side": {
         "file": "work-side.webp",
@@ -260,7 +260,7 @@
             "head_x": 120
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "rear-three-quarter": {
         "file": "work-rear-three-quarter.webp",
@@ -280,7 +280,7 @@
             "head_x": 162
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "back": {
         "file": "work-back.webp",
@@ -500,7 +500,7 @@
             "head_x": 162
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "side": {
         "file": "lounge-side.webp",
@@ -513,7 +513,7 @@
             "head_x": 140
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "rear-three-quarter": {
         "file": "lounge-rear-three-quarter.webp",
@@ -526,7 +526,7 @@
             "head_x": 155
           }
         ],
-        "mirrored": true
+        "mirrored": false
       },
       "back": {
         "file": "lounge-back.webp",

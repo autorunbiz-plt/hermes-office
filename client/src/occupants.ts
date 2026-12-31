@@ -27,6 +27,7 @@ export function occupants(scene:T.Scene,soft:T.Texture,anchors:T.Vector3[]){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  return {picks,homes:actors.map(a=>a.home.at),
   faceBearing(i:number){return slots[i].card?.faceBearing(actors[i].clip,actors[i].seated)??null;},
+  seated(i:number){return actors[i].seated;},
   backYaw(i:number){return actors[i].backYaw;},
   deskClip(i:number){return actors[i].atDesk?actors[i].clip:null;},
   sample(i:number){return slots[i].painted?slots[i].card?.sample:null;},

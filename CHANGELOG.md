@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2-beta
+
+- Desk and sofa sitters now face the right way at oblique angles. Inspecting a sitter also frames them from the front of their actual seat.
+
 ## 0.2.1-beta
 
 - Preserve the Hermes-managed Python dependencies when the installer launches Office checks and startup, so a clean HOME can install successfully.

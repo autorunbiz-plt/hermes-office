@@ -39,7 +39,8 @@ export function makeViewport(el:HTMLElement,get:(seconds?:number)=>Floor,opts:Op
  function fit(manual=true){if(manual)onManual();clearReturn();view='all';target.set(scenery.plinthBase.x,.65,scenery.plinthBase.z);wanted=allSpan();}
  function select(id:string|null){if(id===null){chosen=null;restore();return;}const i=stations.findIndex(s=>s.id===id);if(i<0)return;onManual();prior??={angle:angleTo,pitch:pitch,at:target.clone(),span:wanted,view};back.hidden=false;chosen=id;
   const bearing=world.cast.faceBearing(i),face=bearing!==null;view=(face?'face:':'seat:')+id;
-  const desired=snap45(bearing??world.cast.backYaw(i)+base);angleTo=angle+Math.atan2(Math.sin(desired-angle),Math.cos(desired-angle));
+  // Seated artwork bearings are relative to the occupied seat, not the room.
+  const yaw=world.cast.backYaw(i),desired=snap45(bearing===null?yaw+base:bearing+(world.cast.seated(i)?yaw:0));angleTo=angle+Math.atan2(Math.sin(desired-angle),Math.cos(desired-angle));
   wanted=face?Math.max(3.4,2.6*h/w):Math.max(6.9,9*h/w);const a=world.anchors[i];target.set(a.x,face?a.y-.52:a.y*.49,a.z);
  }
  function zoom(f:number,manual=true){if(manual)onManual();if(!prior)view='custom';wanted=limit(wanted*f,2.8,Math.max(55,allSpan()*1.7));}

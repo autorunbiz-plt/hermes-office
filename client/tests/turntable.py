@@ -43,6 +43,10 @@ def main(url,output):
                             page.wait_for_function('([bearing,clip]) => {const m=document.querySelector("#map").dataset,t=document.querySelector(".name-tag").dataset;return Number(m.rotation)===bearing && Number(t.sector)===(bearing-window.fixtureYawOctant+8)%8 && t.sampledClip===clip && Math.abs(Math.sin((Number(m.angle)-(bearing-3)*45)*Math.PI/360))<.006;}',arg=[bearing,clip],timeout=9000)
                         except Exception as error:
                             raise AssertionError((theme,look,clip,bearing,tag.evaluate('e => ({...e.dataset})'),errors)) from error
+                        if clip in ('work','lounge'):
+                            sector=(bearing-page.evaluate('fixtureYawOctant'))%8
+                            mirrored=tag.get_attribute('data-mirrored')
+                            assert mirrored==str(sector>4).lower(), (theme,look,clip,bearing,sector,mirrored)
                         data=page.evaluate('captureFixture()').split(',',1)[1]
                         with Image.open(BytesIO(base64.b64decode(data))) as src:
                             tile=src.copy();tile.thumbnail((200,150));board.paste(tile,(k*200, j*188+8))

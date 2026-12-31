@@ -1,8 +1,10 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {stations,type Floor} from './data';
-import {rails,plants,furniture,deskSide,chairOffset,deskWidth,deskDepth,coffee,loungeSofa,sofaUpholstery,decks,highTops,floorY,floorStrips,scenery,bounds,cutawayWalls,perimeter,perimeterSill,sideAxis,inward,deskKeepsake,homeDecor,type WallClass} from './layout';
+import {rails,plants,furniture,deskSide,chairOffset,deskWidth,deskDepth,coffee,loungeSofa,sofaUpholstery,decks,highTops,floorY,floorStrips,scenery,bounds,cutawayWalls,perimeter,perimeterSill,sideAxis,inward,deskKeepsake,homeDecor,roomExit,type WallClass} from './layout';
 import {occupants} from './occupants';
+import {localClockLighting,type ClockLighting} from './lighting';
 const lum=(c:{r:number;g:number;b:number})=>.2126*c.r+.7152*c.g+.0722*c.b;
 const frame='#f4f4f2', ink='#364049', cyan='#77e7f7', wood='#cbb99b';
 export function campus(scene:T.Scene){
@@ -22,6 +24,7 @@ export function campus(scene:T.Scene){
  const cushion=satin.clone();cushion.depthWrite=false; // cushion is behind the leg layer; the separately drawn backrest still writes depth
  type Batches=Map<T.BufferGeometry,Map<T.Material,{matrix:T.Matrix4;color:T.Color}[]>>;
  const fixed:Batches=new Map(),walls=new Map<WallClass,{root:T.Group;batches:Batches}>();let batches=fixed;
+ const plantGroups:{root:T.Group;batches:Batches;box:T.Box3}[]=[];
  function wallBatch(key:WallClass,draw:(root:T.Group)=>void){
   let entry=walls.get(key);if(!entry){const root=new T.Group();root.name=key;scene.add(root);walls.set(key,entry={root,batches:new Map()});}
   batches=entry.batches;draw(entry.root);batches=fixed;
@@ -99,6 +102,14 @@ export function campus(scene:T.Scene){
    for(let i=0;i<stops.length-1;i++){
     const start=stops[i],end=stops[i+1],u=(start+end)/2,step=end-start;
     const raised=i===niche,sill=raised?1.19:.39,sun=daylight.includes(i);
+   if(edge==='north'&&i===stops.length-2){
+    const x=roomExit.x,left=x-.58,right=x+.58;
+    for(const [l,r] of [[start,left],[right,end]])if(r>l)pane((l+r)/2,1.515,r-l,2.93,.09,'#d8d9d6');
+    pane(x,2.66,1.16,.64,.15,frame);pane(x,1.22,1.08,2.25,.045,'#273143',satin,-.07);
+    pane(x,2.25,1.20,.10,.21,frame,satin,.04);
+    for(const jamb of [left,right])pane(jamb,1.18,.09,2.26,.22,frame,satin,.04);
+    continue;
+   }
     if(!raised)pane(u,.275,step-.07,.176,.09,'#ebece8');
     pane(u,sill,step,.06,.15,frame);
     pane(u,(3.02+sill)/2,step-.07,3.02-sill-.03,.024,sun?'#fff8eb':'#dceff5',sun?daylightGlass:windowGlass);
@@ -248,7 +259,10 @@ export function campus(scene:T.Scene){
    form(drape,foliage,x+u*.083*s,y+pot+.013*s,z-.099*s,s,(1.18+.13*i)*s,(1.24+.09*i)*s,greens[(i+index)%4],0,Math.PI+u*.35);
   }
  }
- plants.forEach(([x,z,s],i)=>planter(x,floorY({x,z}),z,s,i%3===1?'snake':'broad',i));
+ plants.forEach(([x,z,s],i)=>{
+  const root=new T.Group(),y=floorY({x,z}),p={root,batches:new Map(),box:new T.Box3(new T.Vector3(x-.33*s,y,z-.33*s),new T.Vector3(x+.33*s,y+1.19*s,z+.33*s))};
+  scene.add(root);plantGroups.push(p);batches=p.batches;planter(x,y,z,s,i%3===1?'snake':'broad',i);batches=fixed;
+ });
  stations.forEach((s,i)=>{
   const prop=deskKeepsake(s,i);if(!prop)return;
   const {x,z,kind}=prop,y=floorY(s)+furniture.desk.top,d=deskSide(s);
@@ -362,15 +376,66 @@ export function campus(scene:T.Scene){
   form(cylinder,luminous,x,y+1.367,z,w*.81,.009,d*.81,warm,0,0,0,1.73);
  }
  // Batch opaque repeat parts, including keys and foliage; render transparent rail segments after opaques.
- function mount(group:Batches,parent:T.Object3D,stable:boolean){for(const [geo,groups] of group)for(const [mat,arr] of groups){const mesh=new T.InstancedMesh(geo,mat,arr.length);arr.forEach((p,i)=>{mesh.setMatrixAt(i,p.matrix);mesh.setColorAt(i,p.color);});mesh.castShadow=stable&&geo!==keycaps&&(mat===shell||mat===satin||mat===fabric||mat===coated);mesh.receiveShadow=mat!==luminous&&mat!==glass&&mat!==contactMat;if(mat===contactMat)mesh.renderOrder=-1;if(mat===washMat)mesh.renderOrder=-.5;if(geo===keycaps)detailMeshes.push(mesh);parent.add(mesh);}}
- mount(fixed,scene,true);for(const {root,batches} of walls.values())mount(batches,root,false);
- let previousAzimuth=NaN;
- function updateWalls(a:number){if(a===previousAzimuth)return;previousAzimuth=a;const cut=cutawayWalls(a);for(const [key,{root}] of walls)root.visible=!cut[key];}
+ function mount(group:Batches,parent:T.Object3D,stable:boolean){
+  const baked=new Map<T.MeshStandardMaterial,T.BufferGeometry[]>();
+  for(const [geo,groups] of group)for(const [mat,arr] of groups){
+   const solid=mat===shell||mat===satin||mat===fabric||mat===coated;
+   // Small, unique bevels each take a draw call even in an InstancedMesh.
+   // Bake those once; keep true repeats, transparency and custom shaders instanced.
+   if(solid&&mat instanceof T.MeshStandardMaterial&&!geo.index&&geo!==keycaps&&arr.length<=8){
+    const meshes=baked.get(mat)??[];baked.set(mat,meshes);
+    for(const {matrix,color} of arr){
+     const part=geo.clone().applyMatrix4(matrix),count=part.getAttribute('position').count;
+     const colors=new Float32Array(count*3);for(let i=0;i<colors.length;i+=3)color.toArray(colors,i);
+     part.setAttribute('color',new T.BufferAttribute(colors,3));meshes.push(part);
+    }
+    continue;
+   }
+   const mesh=new T.InstancedMesh(geo,mat,arr.length);arr.forEach((p,i)=>{mesh.setMatrixAt(i,p.matrix);mesh.setColorAt(i,p.color);});
+   mesh.castShadow=stable&&geo!==keycaps&&solid;mesh.receiveShadow=mat!==luminous&&mat!==glass&&mat!==contactMat;
+   if(mat===contactMat)mesh.renderOrder=-1;if(mat===washMat)mesh.renderOrder=-.5;if(geo===keycaps)detailMeshes.push(mesh);parent.add(mesh);
+  }
+  for(const [base,parts] of baked){
+   const geometry=mergeGeometries(parts);for(const part of parts)part.dispose();
+   if(!geometry)throw Error('Cannot build office furniture');
+   const material=base.clone();material.vertexColors=true;const mesh=new T.Mesh(geometry,material);
+   mesh.castShadow=stable;mesh.receiveShadow=true;parent.add(mesh);
+  }
+ }
+ mount(fixed,scene,true);for(const {root,batches} of walls.values())mount(batches,root,false);for(const {root,batches} of plantGroups)mount(batches,root,false);
+ const wallBoxes=new Map([...walls].map(([name,{root}])=>[name,new T.Box3().setFromObject(root)]));
+ const ray=new T.Ray(),hit=new T.Vector3(),aim=new T.Vector3(),toward=new T.Vector3(),testBox=new T.Box3(),lastBlock=new WeakMap<T.Group,number>();
  const ground=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({color:0x171717,opacity:.21,depthWrite:false}));ground.rotation.x=-Math.PI/2;ground.position.y=-1.112;ground.receiveShadow=true;ground.renderOrder=-2;scene.add(ground);
- scene.add(new T.HemisphereLight(0xfafafa,0xb1afa9,1.73));const key=new T.DirectionalLight(0xfffbf3,1.29);key.position.set(-11,22,-14);key.castShadow=true;Object.assign(key.shadow.camera,{left:-22,right:22,top:20,bottom:-20,near:1,far:65});key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.04;key.shadow.bias=-.0004;scene.add(key);const edge=new T.DirectionalLight(0xf4f7ff,.60);edge.position.set(9,10,13);scene.add(edge);
+ const hemisphere=new T.HemisphereLight(0xfafafa,0xb1afa9,1.73);scene.add(hemisphere);const key=new T.DirectionalLight(0xfffbf3,1.29);key.position.set(-11,22,-14);key.castShadow=true;Object.assign(key.shadow.camera,{left:-22,right:22,top:20,bottom:-20,near:1,far:65});key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.04;key.shadow.bias=-.0004;scene.add(key);const edge=new T.DirectionalLight(0xf4f7ff,.60);edge.position.set(9,10,13);scene.add(edge);
+ const lighting:ClockLighting=localClockLighting(new Date());
+ const lampPool=new T.MeshBasicMaterial({map:soft,color:0xffab63,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false});
+ const lampBatches:Batches=new Map();batches=lampBatches;
+ for(const [x,z,w,d] of [[5.03,6.19,2.18,2.10],[.80,5.48,2.8,2.33],[.5,2.34,4.7,2.65]])form(plane,lampPool,x,floorY({x,z})+.003,z,w,d,1,'#ffffff',-Math.PI/2);
+ mount(lampBatches,scene,false);batches=fixed;
+ const warmKey=new T.Color(0xffc17d),nightSky=new T.Color(0x849bd8),nightGlass=new T.Color(0x6378ab);
+ const applyLighting=(clock:ClockLighting)=>{Object.assign(lighting,clock);const night=1-clock.daylight;key.intensity=clock.key;key.color.set(0xfffbf3).lerp(warmKey,clock.warmth*.54);hemisphere.intensity=clock.hemisphere;hemisphere.color.set(0xfafafa).lerp(nightSky,night*.63);edge.intensity=clock.edge;windowGlass.color.set(0xffffff).lerp(nightGlass,night*.88);daylightGlass.color.copy(windowGlass.color);daylightGlass.opacity=.67-.38*night;lampPool.opacity=.20*night;};
+ applyLighting(lighting);
  const pos=new Float32Array(146*3);for(let i=0;i<146;i++){pos[i*3]=Math.sin(i*91.36)*(slab.w/2-.5);pos[i*3+1]=.58+(i%35)*.09;pos[i*3+2]=slab.z+Math.sin(i*37.87)*(slab.d/2-.5);}const dustG=new T.BufferGeometry();dustG.setAttribute('position',new T.BufferAttribute(pos,3));const dust=new T.Points(dustG,new T.PointsMaterial({size:.046,map:soft,transparent:true,opacity:.14,color:'#c6ccd1',depthWrite:false}));scene.add(dust);
  const cast=occupants(scene,soft,anchors);picks.push(...cast.picks);
- return {picks,anchors,cast,lod(far:boolean){for(const mesh of detailMeshes)mesh.visible=!far;},update(t:number,a:number,snap:Floor,particles:boolean,low:boolean){updateWalls(a);dust.visible=particles&&!low;dust.position.y=Math.sin(t*.2)*.12;cast.update(t,a,snap);screens.forEach((screenMesh,i)=>{
+ let nextLight=0;
+ return {picks,anchors,cast,lighting,lod(far:boolean){for(const mesh of detailMeshes)mesh.visible=!far;},sightlines(camera:T.OrthographicCamera,time:number){
+  camera.getWorldDirection(toward);const cut=cutawayWalls(Math.atan2(-toward.x,-toward.z));ray.direction.copy(toward);
+  function visible(root:T.Group,box:T.Box3){
+   testBox.copy(box).expandByScalar(root.visible?.015:.06);
+   const blocked=anchors.some((p,i)=>{
+    if(!cast.subject(i).painted)return false;
+    for(const down of [0,.22]){
+     aim.copy(p);aim.y-=down;ray.origin.copy(aim).addScaledVector(toward,-7);
+     if(ray.intersectBox(testBox,hit)&&hit.distanceToSquared(ray.origin)<6.91**2)return true;
+    }
+    return false;
+   });
+   if(blocked){lastBlock.set(root,time);return false;}
+   return time-(lastBlock.get(root)??-Infinity)>.16;
+  }
+  for(const [key,{root}] of walls)root.visible=!cut[key]&&visible(root,wallBoxes.get(key)!);
+  for(const {root,box} of plantGroups)root.visible=visible(root,box);
+ },update(t:number,a:number,snap:Floor,particles:boolean,low:boolean){if(t>=nextLight){nextLight=t+1;applyLighting(localClockLighting(new Date()));}dust.visible=particles&&!low;dust.position.y=Math.sin(t*.2)*.12;cast.update(t,a,snap);screens.forEach((screenMesh,i)=>{
  const r=snap.rows[i];
  const desk=cast.deskClip(i),working=desk==='work';
  const alert=desk==='alert'&&!working,screen=screenMesh.material.uniforms;

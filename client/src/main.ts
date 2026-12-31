@@ -20,7 +20,7 @@ $('#app').innerHTML=`
  <aside class="left side" aria-label="My agents">${railToggle('left')}<div class="railBody" id="leftBody"><section class="panel roster">
  ${section('01','LOCAL ROSTER','My agents','<span class="count" id="agent-count">0</span>')}<div id="directory"><div id="agents"></div><p id="roster-message" class="empty"></p></div>
  </section></div></aside>
- <section class="panel floor" aria-label="Office viewport"><div class="viewport" id="map"><div class="mapHud"><span id="heading">SE / 04</span> <b>◈</b> ORTHO</div></div>
+ <section class="panel floor" aria-label="Office viewport"><div class="viewport" id="map"></div>
   <div class="cameraDock"><div class="toolbar" role="group" aria-label="Camera controls"><button id="q" aria-label="Rotate left">↶ <kbd>Q</kbd></button><button id="e" aria-label="Rotate right">↷ <kbd>E</kbd></button><span></span><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit all</button><button id="full" aria-label="Full screen" title="Full screen (F)" aria-pressed="false">⛶</button><span></span><button id="share">Share picture</button></div></div>
   <button id="fullExit" class="fullExit" aria-label="Exit full screen" title="Exit full screen">×</button>
  </section>
@@ -28,8 +28,7 @@ $('#app').innerHTML=`
  ${section('02','SELECTED AGENT','Inspector','<button class="detailClose" id="detail-close" aria-label="Close agent details" hidden>×</button>')}
  <div id="detail"></div></section></div></aside></div>
  <footer class="officeFooter"><span id="toast" role="status" aria-live="polite"></span><a href="https://autorunbiz.com/hermes-office" target="_blank" rel="noopener noreferrer">Made with AutorunBiz ↗</a></footer>
-</main>
-<dialog id="tour" aria-labelledby="welcome-title"><small>FREE BETA · LOCAL OFFICE</small><h2 id="welcome-title">Make yourself at home.</h2><p>Drag to turn the room with a mouse, or twist with two fingers on touch. Select an agent to see their status, or save a picture with Share picture.</p><button id="welcome-close" type="button">Got it</button></dialog>`;
+</main>`;
 
 const map=$('#map'), floorEl=$('.floor'), rails=installRails($('.console'));
 let floor:Floor={rows:[],extra:0},selected:string|null=null,first=true,toastTimer=0;
@@ -44,7 +43,7 @@ function pick(id:string|null,move=true){
  draw();
 }
 try{view=makeViewport(map,()=>floor,opts,pickDesk,()=>{});}
-catch{map.insertAdjacentHTML('beforeend','<p class="glError">3D view unavailable. The agent panels still work.</p>');for(const b of document.querySelectorAll<HTMLButtonElement>('.toolbar button'))b.disabled=true;}
+catch{map.insertAdjacentHTML('beforeend','<p class="glError">The 3D view could not start. Try reopening Office in an up-to-date Chrome or Safari browser. You can still read agent status here.</p>');for(const b of document.querySelectorAll<HTMLButtonElement>('.toolbar button'))b.disabled=true;}
 const controls:Record<string,()=>void>={q:()=>view?.turn(-1),e:()=>view?.turn(1),minus:()=>view?.zoom(1.25),plus:()=>view?.zoom(.8),fit:()=>view?.fit()};
 for(const [id,run] of Object.entries(controls))$('#'+id).onclick=run;
 $('#detail-close').onclick=()=>pick(null);
@@ -83,12 +82,6 @@ $('#share').onclick=()=>view?.share(canvas=>{
   window.setTimeout(()=>URL.revokeObjectURL(url),30000);announce('Picture saved without agent labels.');
  },'image/png');
 });
-
-const welcome=$<HTMLDialogElement>('#tour');
-const seen=()=>{try{return localStorage.getItem('office-welcome-v1')==='1';}catch{return false;}};
-if(!seen())welcome.showModal();
-$('#welcome-close').onclick=()=>welcome.close();
-welcome.addEventListener('close',()=>{try{localStorage.setItem('office-welcome-v1','1');}catch{/* preferences unavailable */}});
 
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,cls?:string,text?:string){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function portrait(r:Agent,i:number){
@@ -129,7 +122,4 @@ async function refresh(){
  }catch{announce('Local status unavailable. Retrying.');}
  finally{window.setTimeout(()=>void refresh(),1500);}
 }
-new MutationObserver(()=>{
- const rot=Number(map.dataset.rotation??3);$('#heading').textContent=`${['N','NE','E','SE','S','SW','W','NW'][rot]} / 0${rot+1}`;
-}).observe(map,{attributeFilter:['data-rotation']});
 void fetch('/starters/catalog.json').then(r=>r.ok?r.json():null).then((data:{looks:Look[]}|null)=>{if(data)starterCatalog(data.looks);}).catch(()=>{}).finally(()=>void refresh());

@@ -68,6 +68,8 @@ export const sofaSeats:readonly Dock[]=[-1,0,1].map(i=>{
  return {at,approach:point(x-.82,seatZ),backYaw:Math.PI/2,seatY:floorY(at)+furniture.chair.seat,rest:sofaUpholstery.rest};
 });
 export const coffeeSpots=[point(.82,5.12),point(-.48,5.18),point(2.19,5.36),point(2.39,6.0)];
+// Target at the edge of the walking surface, aligned with the open doorway.
+export const roomExit=point(4.46,bounds.back);
 export function floorY(p:Point){
  for(const [x,z,w,d] of decks)if(Math.abs(p.x-x)<=w/2&&Math.abs(p.z-z)<=d/2)return .109;
  return .004;

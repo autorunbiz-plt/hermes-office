@@ -1,6 +1,6 @@
 # Install Hermes Office (for Hermes agents)
 
-The one-line request is `Install this: autorunbiz.com/hermes-office`. The front door must point to this exact file:
+The one-line request is `Install this: autorunbiz.com/hermes-office`. The website links to this guide at the released tag. The current guide is also available at:
 
 https://raw.githubusercontent.com/autorunbiz-plt/hermes-office/main/INSTALL-FOR-AGENTS.md
 
@@ -14,3 +14,7 @@ Stay on the student's computer. Do not use a remote terminal, expose a port, pul
 4. Verify the printed `http://127.0.0.1:…` responds at `/api/state` from the same device. Use the actual link, not a guessed port. Reply: “Your Hermes Office is open: <local link>. It's only on this computer. Next, pick or design a look for each agent.” Read the installed skill now, and use it for later Office requests.
 
 If the student's browser is outside WSL, use the Windows browser via WSL localhost forwarding; if forwarding is turned off, don't bind the app to anything other than loopback. A local link sent to a phone cannot open the computer's office.
+
+## Recovery and removal
+
+Use the installed app's `office.py` with the same Hermes Python. `doctor` checks the install without changing Hermes data; `doctor --fix` only clears a pid record when its recorded process is confirmed gone and restores a missing Office-owned skill. If a process is marked running but cannot be verified, do not kill a guessed PID: first try `office.py stop`, then run `doctor` again. If files are damaged, run `office.py update` to replace them from a verified release; updates preserve the app's `local/` characters/settings and update only Office-owned skills. `office.py uninstall` stops the verified Office listener, removes the Office app (including its local characters/settings) and only skill files marked as Office-owned. It does not remove Hermes databases, profiles, or unrelated skills. Back up any Office-created looks you want to keep before uninstalling.

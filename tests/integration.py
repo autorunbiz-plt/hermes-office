@@ -40,7 +40,7 @@ def stage_update(dest):
     dest.mkdir()
     source=ROOT/'dist-release'/'hermes-office.zip'; target=dest/source.name
     with zipfile.ZipFile(source) as incoming, zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as outgoing:
-        version=b'0.1.0-beta.2-fixture\n'
+        version=b'0.2.1-beta-test\n'
         for item in incoming.infolist():
             data=incoming.read(item.filename)
             if item.filename=='VERSION':data=version
@@ -65,7 +65,11 @@ def main():
         def phase(url,*values):assert [a['status'] for a in read(url)]==list(values),read(url)
         out=run_py(bootstrap,'--release-base',verified,'--no-browser',label='Fresh install from verified local zip',env=env)
         local=re.search(r'http://127\.0\.0\.1:\d+',out)[0];assert (home/'skills/hermes-office/SKILL.md').is_file()
+        custom_skill=home/'skills'/'custom-note'/'SKILL.md';custom_skill.parent.mkdir(parents=True);custom_skill.write_text('student-owned skill')
         try:
+            again=run_py(bootstrap,'--release-base',verified,'--no-browser',label='Second install preserves existing app data',env=env)
+            local=re.search(r'http://127[.]0[.]0[.]1:[0-9]+',again)[0]
+            assert custom_skill.read_text()=='student-owned skill'
             assert 'Office is open:' in cli('status');assert 'Viewer and app files verified' in cli('doctor');phase(local,'working');print('One agent/readback: exit 0')
             studio=read(local)[0];assert studio['name']=='Studio' and studio['model']=='demo-model' and studio['last_active'];assert set(studio)=={'id','name','status','model','last_active','look'}
             get(local+'/api/state',{'Host':'wrong.example.org'},403);get(local+'/api/state',{'Origin':'https://wrong.example.org'},403)
@@ -85,11 +89,11 @@ def main():
             replacement=stage_update(d/'next-release')
             update=cli('update','--release-base',replacement,label='Update from file release while open')
             local=re.search(r'http://127\.0\.0\.1:\d+',update)[0];assert read(local)[0]['look']=='hoodie';assert (home/'skills/hermes-office/SKILL.md').is_file()
-            assert (app/'VERSION').read_text().strip()=='0.1.0-beta.2-fixture' and (custom/'manifest.json').read_text()=='{"clips":{}}'
+            assert (app/'VERSION').read_text().strip()=='0.2.1-beta-test' and (custom/'manifest.json').read_text()=='{"clips":{}}'
             if os.environ.get('OFFICE_BROWSER'):
                 browser_env={k:v for k,v in os.environ.items() if k not in ('PYTHONPATH','PYTHONHOME','VIRTUAL_ENV')}
                 result=subprocess.run(['/usr/bin/python3','-B',str(ROOT/'tests'/'browser_check.py'),local,str(browserhome/'gateway_state.json'),str(OUTPUT)],env=browser_env,timeout=220)
-                print(f'Chrome 1600x1000 and iPhone 13: exit {result.returncode}',flush=True);result.check_returncode()
+                print(f'Chrome desktop and iPhone 13 emulation: exit {result.returncode}',flush=True);result.check_returncode()
             assert cli('feedback','--no-browser').strip().endswith('#feedback')
             cli('stop');assert cli('status').strip()=='Office is closed.'
             try:get(local);raise AssertionError('listener still open')
@@ -100,7 +104,10 @@ def main():
             print('Preferred port busy / fallback listening / no listener after stop: exit 0')
             cli('doctor','--fix')
             cli('uninstall');assert not app.exists() and not (home/'skills/hermes-office').exists()
+            assert custom_skill.read_text()=='student-owned skill'
             assert (home/'state.db').is_file() and (browserhome/'state.db').is_file()
+            try:get(local);raise AssertionError('uninstall left a listener open')
+            except urllib.error.URLError:pass
             print('Uninstall readback, Hermes data retained: exit 0')
         finally:
             if office.exists():cli('stop')

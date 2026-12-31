@@ -1,4 +1,4 @@
-"""Chrome/SwiftShader evidence against an isolated installed Office."""
+"""Chrome evidence against an isolated installed Office."""
 import json
 from io import BytesIO
 from pathlib import Path
@@ -21,10 +21,15 @@ def main(url, status_file, output):
         status_file.write_text(json.dumps(simulated))
     try:
         with sync_playwright() as p:
-            b=p.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+            # Benchmark the student browser with a real compositor. On macOS the
+            # headless scheduler can miss 60 Hz even on a blank visible page.
+            b=p.chromium.launch(channel='chrome',headless=False,args=['--enable-gpu','--ignore-gpu-blocklist','--window-size=1920,1080'])
             def observe(page):
                 strips=set()
-                page.on('response',lambda r:strips.add(r.url) if r.ok and '/starters/' in r.url and r.url.endswith('.webp') else None)
+                def response(r):
+                    if r.status>=400:severe.append((r.status,r.url))
+                    if r.ok and '/starters/' in r.url and r.url.endswith('.webp'):strips.add(r.url)
+                page.on('response',response)
                 page.on('pageerror',lambda e:errors.append(str(e)))
                 page.on('request',lambda r:traffic.append(r.url) if not r.url.startswith(url+'/') else None)
                 def console(message):
@@ -40,12 +45,16 @@ def main(url, status_file, output):
                     def count():return sum(s.startswith(prefix) for s in strips)
                     while count()<30 and time.monotonic()<target:page.wait_for_timeout(75)
                     assert count()==30,(ident,count(),severe)
-            def fixture(context):
+            def fixture(context,eager=True,hour=12):
                 page=context.new_page();strips=observe(page)
+                # Derive the timestamp from the browser's civil time, not the test runner's time zone.
+                page.clock.set_fixed_time(page.evaluate('(hour) => { const d=new Date(); d.setHours(hour,0,0,0); return d.toISOString(); }',hour))
+                page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url+'/') else r.abort())
                 page.goto(url,wait_until='networkidle')
+                assert page.evaluate('() => new Date().getHours()')==hour
                 page.wait_for_function('() => document.querySelector("canvas,#map .glError")',timeout=12000)
                 assert page.locator('canvas').is_visible(), page.locator('#map').evaluate('e => ({html:e.innerText,w:e.clientWidth,h:e.clientHeight})')
-                loaded(page,strips,('hoodie','cardigan'))
+                if eager:loaded(page,strips,('hoodie','cardigan'))
                 page.wait_for_load_state('networkidle')
                 return page
             def counts(page,*values):
@@ -62,27 +71,49 @@ def main(url, status_file, output):
                 assert fit['view']=='all' and old/fit['span']>1.17,fit
                 print(f"Default camera: {fit['w']}×{fit['h']} canvas, {old/fit['span']:.3f}× Phase 1 scale.",flush=True)
                 return fit['span']
-            phone=b.new_context(**p.devices['iPhone 13'],reduced_motion='reduce');mobile=fixture(phone)
-            mobile.get_by_role('button',name='Got it').click();painted(mobile,work,'work');painted(mobile,rest,'lounge');counts(mobile,1,1,0)
+            def fps(page,label):
+                reading=page.evaluate('''async () => {
+                    const map=document.querySelector('#map'), canvas=map.querySelector('canvas'), gl=canvas.getContext('webgl2');
+                    const info=gl.getExtension('WEBGL_debug_renderer_info');
+                    const started=performance.now(), initial=Number(map.dataset.frame);
+                    await new Promise(r=>setTimeout(r,4000));
+                    return {fps:(Number(map.dataset.frame)-initial)*1000/(performance.now()-started), buffer:[canvas.width,canvas.height], gpu:info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):null};
+                }''')
+                print(f'{label}: {json.dumps(reading)}',flush=True)
+                return reading
+            phone_settings={**p.devices['iPhone 13'],'viewport':{'width':390,'height':844}}
+            phone=b.new_context(**phone_settings,reduced_motion='reduce');mobile=fixture(phone,False)
+            assert mobile.evaluate('() => [innerWidth,innerHeight]')==[390,844]
+            painted(mobile,work,'work');painted(mobile,rest,'lounge');counts(mobile,1,1,0)
             assert mobile.evaluate('() => document.documentElement.scrollWidth <= window.innerWidth')
             close_fit(mobile)
-            mobile.screenshot(path=output/'03-iphone-13.png',scale='css')
+            mobile.screenshot(path=output/'phone.png',scale='css');phone_fps=fps(mobile,'390x844 iPhone 13 emulation')
+            assert phone_fps['buffer'][0]*phone_fps['buffer'][1]<=1_320_000
+            touch=phone.new_cdp_session(mobile);box=mobile.locator('canvas').bounding_box();x=round(box['x']+box['width']/2);y=round(box['y']+box['height']/2)
+            touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x-34,'y':y,'id':1},{'x':x+34,'y':y,'id':2}]})
+            touch.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x-53,'y':y-10,'id':1},{'x':x+53,'y':y+10,'id':2}]})
+            mobile.wait_for_function("() => document.querySelector('#map').dataset.quality==='gesture'")
+            touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+            mobile.wait_for_function("() => document.querySelector('#map').dataset.quality==='full'")
+            mobile.get_by_role('button',name='Fit all').click()
+            mobile.evaluate('''() => {const canvas=document.querySelector('#map canvas'), ext=canvas.getContext('webgl2').getExtension('WEBGL_lose_context'); window.recoveryCanvas=canvas; setTimeout(()=>ext.loseContext(),150); canvas.addEventListener('webglcontextlost',()=>setTimeout(()=>ext.restoreContext(),750),{once:true});}''')
+            mobile.locator('.glError:visible').wait_for();mobile.locator('.glError:visible').wait_for(state='hidden');painted(mobile,work,'work')
+            assert mobile.evaluate("document.querySelector('#map canvas')===window.recoveryCanvas")
             mobile.get_by_role('button',name='Expand My agents').click();mobile.locator('#agents [data-profile="default"]').click();assert mobile.locator('#agent-status').is_visible()
             phone.close()
-            desktop=b.new_context(viewport={'width':1600,'height':1000},reduced_motion='reduce',accept_downloads=True)
+            desktop=b.new_context(viewport={'width':1920,'height':1080},reduced_motion='reduce',accept_downloads=True)
             page=fixture(desktop)
-            painted(page,work,'work');page.get_by_text('Make yourself at home.').wait_for()
-            assert 'Drag to turn the room' in page.locator('#tour').inner_text()
-            assert 'save a picture with Share' in page.locator('#tour').inner_text()
-            page.screenshot(path=output/'welcome.png')
-            page.get_by_role('button',name='Got it').click()
+            painted(page,work,'work');assert not page.locator('dialog[open], .glError:visible').count()
             painted(page,rest,'lounge');counts(page,1,1,0)
             assert page.locator('.officeFooter a').get_attribute('href')=='https://autorunbiz.com/hermes-office'
             assert page.locator('#agent-status').text_content()=='Working' and page.locator('#agent-model').text_content()=='demo-model'
             assert page.locator('#map').get_attribute('data-pitch')=='35.00'
-            assert page.locator('#map').get_attribute('data-quality')=='post'
+            assert page.locator('#map').get_attribute('data-quality')=='full'
             default_span=close_fit(page)
-            page.screenshot(path=output/'01-desktop-1600x1000.png')
+            page.screenshot(path=output/'day.png');desktop_fps=fps(page,'1920x1080 Chrome desktop')
+            night=fixture(b.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce'),hour=23)
+            painted(night,work,'work');painted(night,rest,'lounge');assert night.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            night.screenshot(path=output/'night.png');night.context.close()
             sectors=set()
             for i in range(1,9):
                 page.get_by_role('button',name='Rotate right').click()
@@ -96,14 +127,15 @@ def main(url, status_file, output):
             typing=painted(page,work,'work');frame=typing.get_attribute('data-anim-frame')
             page.wait_for_function('old => document.querySelector(\'[data-profile="default"].name-tag\').dataset.animFrame!==old',arg=frame)
             print('Decoded typing: eight bearings, five authored strips, three mirrors, frame changed.',flush=True)
-            page.reload(wait_until='networkidle');assert not page.locator('#tour').is_visible()
+            page.reload(wait_until='networkidle');assert not page.locator('.glError:visible').count()
             page.locator('#agents [data-profile="default"]').click();assert page.locator('#agent-status').text_content()=='Working'
             page.get_by_role('button',name='Close agent details').click()
             set_status(1);counts(page,2,0,0)
             painted(page,rest,'walk');page.screenshot(path=output/'walk-to-desk.png')
             painted(page,rest,'work')
-            set_status(pid=2147483600);counts(page,1,0,1);painted(page,rest,'idle')
+            set_status(pid=2147483600);counts(page,1,0,1);painted(page,rest,'walk')
             page.screenshot(path=output/'offline.png')
+            page.locator(rest).wait_for(state='hidden',timeout=15000)
             with page.expect_download() as ticket:page.get_by_role('button',name='Share picture',exact=True).click()
             ticket.value.save_as(output/'share.png');assert (output/'share.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
             page.get_by_role('button',name='Zoom out',exact=True).click()
@@ -133,8 +165,12 @@ def main(url, status_file, output):
                 loaded(lineup,strips,(current['id'],));lineup.wait_for_load_state('networkidle')
                 if not i:
                     lineup.locator('#agents [data-profile="default"]').click()
-                    sector(lineup,3);lineup.get_by_role('button',name='Rotate right').click();sector(lineup,4)
                     lineup.wait_for_function('() => Number(document.querySelector("#map").dataset.span)<3.46')
+                    for _ in range(8):
+                        if tag.get_attribute('data-view')=='front':break
+                        n=(int(lineup.locator('#map').get_attribute('data-rotation'))+1)%8
+                        lineup.get_by_role('button',name='Rotate right').click();sector(lineup,n)
+                    assert tag.get_attribute('data-view')=='front'
                 tag=lineup.locator(work+'[data-clip="idle"][data-view="front"][data-decoded="true"]:visible')
                 tag.wait_for();label=tag.bounding_box();bounds=lineup.locator('#map canvas').bounding_box()
                 assert label and bounds
@@ -152,9 +188,8 @@ def main(url, status_file, output):
             lineup.close()
             assert not errors and not traffic and not severe, (errors,traffic,severe)
             print('Chrome browser: desktop + iPhone 13, walk, rest, offline, share and full screen; zero page errors, external requests or CSP violations.',flush=True)
-            # Close the browser's own process. Closing the desktop context first can
-            # wait on a SwiftShader surface after native full-screen transitions.
             b.close()
+            assert desktop_fps['fps']>=59, f"Missed the 60 FPS desktop target: {desktop_fps['fps']:.2f} FPS"
     finally:status_file.write_text(before)
 
 

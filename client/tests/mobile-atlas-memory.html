@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script type="module">
+import * as THREE from 'three';
+import {MobileAtlas} from '../src/mobile-atlas.ts';
+const report={errors:[],residentBytes:0,evictions:0,glBytes:0,releasedUploadBuffers:0};
+try{
+ const atlas=new MobileAtlas();
+ const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setSize(32,32);document.body.append(renderer.domElement);
+ const state=new WeakMap();const gl=renderer.getContext(),oldStorage=gl.texStorage2D.bind(gl),oldDelete=gl.deleteTexture.bind(gl);
+ gl.texStorage2D=function(target,levels,format,width,height){oldStorage(target,levels,format,width,height);const id=gl.getParameter(gl.TEXTURE_BINDING_2D);if(!id||target!==gl.TEXTURE_2D||levels!==1||width!==2048||height!==2048)throw Error('Unexpected atlas allocation');const n=4*width*height;state.set(id,n);report.glBytes+=n;};
+ gl.deleteTexture=function(id){report.glBytes-=state.get(id)||0;state.delete(id);return oldDelete(id)};
+ const source=document.createElement('canvas');source.width=4096;source.height=4096;source.getContext('2d').fillRect(0,0,4096,4096);
+ const owner={};let pinnedEvicted=false;
+ for(let i=0;i<7;i++){
+  const t=atlas.add(source,2048,2048,()=>report.evictions++);if(!t)throw Error('Atlas admission rejected at '+i);
+  if(i===0){atlas.use(owner,t);t.addEventListener('dispose',()=>{pinnedEvicted=true;});}
+  renderer.initTexture(t);report.releasedUploadBuffers+=Number(t.image.width===0&&t.image.height===0);
+ }
+ report.residentBytes=atlas.residentBytes;
+ if(report.residentBytes>96_000_000||report.evictions<1)throw Error('Budget/eviction invariant failed');
+ if(report.glBytes<=0)throw Error('WebGL allocation instrumentation observed no texture uploads');
+ report.pinnedEvictedBeforeClear=pinnedEvicted;
+ if(report.glBytes!==report.residentBytes||pinnedEvicted)throw Error('Unexpected GPU bytes or pinned eviction');
+ if(report.releasedUploadBuffers!==7)throw Error('Upload canvases not released: '+report.releasedUploadBuffers+'/7');
+ report.liveGlBytesBeforeClear=report.glBytes;report.evictionsBeforeClear=report.evictions;atlas.use(owner);atlas.clear();if(atlas.residentBytes!==0||report.glBytes!==0)throw Error('Clear retained resident bytes');
+ report.clearedBytes=atlas.residentBytes;report.result='PASS';
+}catch(e){report.errors.push(String(e));report.result='FAIL'}
+window.__mobileAtlasMemoryReport=report;
+</script>

@@ -4,7 +4,7 @@ import {clear,type Navigation} from './navigation';
 
 export type Clip='work'|'idle'|'walk'|'alert'|'lounge'|'talk';
 export type Place='desk'|'ambient';
-export interface Intent {place:Place;clip:Exclude<Clip,'walk'>;slot:number;to?:Point;face?:Point;dock?:Dock;speaking?:boolean;reaction?:{at:number;then:'work'|'idle'}}
+export interface Intent {place:Place;clip:Exclude<Clip,'walk'>;slot:number;to?:Point;exit?:Point;face?:Point;dock?:Dock;speaking?:boolean;reaction?:{at:number;then:'work'|'idle'}}
 export const speed=1.65;
 export class Actor {
  readonly home; position:Point; clip:Clip|null=null; clipTime=0; backYaw=0; y=0; blocked=false;
@@ -50,7 +50,7 @@ export class Actor {
   // Reserve the approach before swapping a seated pose onto the walking floor.
   if(this.seated&&this.occupiedDock!==this.dock(goal)&&traffic.some(o=>o&&o!==this&&o.clip&&distance(this.position,o.anchor)<.68)){this.clipTime+=dt;return;}
   if(!this.goal||goal.place!==this.goal.place||goal.slot!==this.goal.slot){
-   const to=this.dock(goal)?.approach??goal.to??this.home.approach;
+   const to=goal.exit??this.dock(goal)?.approach??goal.to??this.home.approach;
    const path=this.nav.route(this.position,to);this.blocked=!path;this.path=path??[];this.next=0;this.trafficWait=0;
   }
   this.goal=goal;if(this.blocked){this.pose(null);return;}const budget=speed*dt;
@@ -79,6 +79,7 @@ export class Actor {
    Object.assign(this.position,p);this.next++;break;
   }
   if(this.next<this.path.length){this.pose(Math.hypot(this.position.x-x,this.position.z-z)>1e-8?'walk':'idle');this.y=floorY(this.position);}
+  else if(goal.exit){this.pose(null);this.y=floorY(this.position);}
   else {
    const r=goal.reaction;
    if(r&&this.reactionAt!==r.at){this.reactionAt=r.at;this.reactionTime=0;}

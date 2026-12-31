@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.2.0-beta
+
+- The office follows your computer’s local time, with gradual dawn and dusk. Walls and plants fade when they block your view. Agents walk to the exit when they go offline.
+- Smaller screens use a capped drawing buffer and texture cache. A graphics reset restores the room without a page reload.
+- The renderer does less work between changes and keeps pinch, pan, and rotation responsive on touch screens.
+- The office still runs only on your computer and shows status, not chats. The existing update command keeps your local looks and settings.
+
+## 0.1.0-beta
+
+- First public beta: a local 3D office with six starter looks, custom characters, and status for up to four local Hermes agents.

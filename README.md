@@ -10,9 +10,15 @@ Tell your **local** Hermes agent:
 Install this: autorunbiz.com/hermes-office
 ```
 
-Your agent installs a checked release and opens the office in your browser. [Installation steps for agents](INSTALL-FOR-AGENTS.md). No Node, service, account or public port. The viewer works at phone widths but its private URL can only be opened on the computer hosting it.
+Your agent installs a checked release and opens the office in your browser. [Installation steps for agents](https://github.com/autorunbiz-plt/hermes-office/blob/main/INSTALL-FOR-AGENTS.md). No Node, service, account or public port. The viewer works at phone widths but its private URL can only be opened on the computer hosting it.
 
-Try “open my office”, “change my agent's look”, “design my agent”, “share my office” or “close office”. In the room, drag to orbit, pinch or scroll to zoom, or use **Fit all** to reset. Selecting an agent shows its status, model and last activity. **Share** saves a PNG without name labels; it doesn't post anything.
+Try “open my office”, “change my agent’s look”, “design my agent”, “share my office” or “close office”. Drag with a mouse to orbit, or drag to pan and twist with two fingers to orbit on a touch screen. Pinch or scroll to zoom. **Fit all** resets the camera. Select an agent to see its status, model and last activity. **Share picture** saves a PNG without name labels; it does not post anything.
+
+## What’s new in 0.2
+
+- The office follows your computer’s local clock, with gradual changes in lighting. Agents that go offline walk to the door. Walls and plants cut away when they block your view.
+- Narrow screens use less graphics memory. The view can recover from a graphics reset without reloading the page.
+- Existing students can ask their local Hermes agent to “update my office”. Updates keep your looks and settings. To remove the app, say “remove office”. See the [recovery and removal steps](https://github.com/autorunbiz-plt/hermes-office/blob/main/INSTALL-FOR-AGENTS.md#recovery-and-removal) for terminal commands.
 
 ## Looks and privacy
 
